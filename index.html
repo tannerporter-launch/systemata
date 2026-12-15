@@ -103,6 +103,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
+<div id="pv" hidden style="position:sticky;top:0;z-index:20;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 12px;background:var(--soft);border-bottom:1px solid var(--line);font-size:14px"><b>Preview</b><span style="color:var(--mute)">Not live yet. Uses your real data.</span><button class="mini" data-approve>Approve &amp; publish</button><a class="mini" href="/" style="text-decoration:none">Back to live</a></div>
 <div id="app"></div>
 <section id="auth" aria-label="Sign in">
  <h1>Systemata</h1><p class="sub">Sign in to continue</p>
@@ -258,7 +259,17 @@ V.deals=()=>listView('deals','Deals',{field:'stage',opts:DEAL},'stage',null,d=>{
 V.clients=()=>listView('clients','Clients',null,null,null,c=>`<button class="li" data-open="clients:${esc(c.id)}"><div class="m"><div class="t">${esc(c.name)}</div><div class="s">${esc([c.company,c.phone||c.email].filter(Boolean).join(' · '))}</div></div>${c.status==='lost'?'<span class="tag">Lost</span>':c.score!==''&&c.score!=null?`<span class="tag ${+c.score<=6?'bad':+c.score>=9?'ok':''}">${esc(c.score)}/10</span>`:''}</button>`,by('name'));
 V.projects=()=>listView('projects','Projects',{field:'stage',opts:PROJ},'pstage',null,projRow,by('due'));
 V.invoices=()=>listView('invoices','Invoices',{field:'status',opts:[['sent','Unpaid'],['draft','Drafts'],['paid','Paid']]},'inv',null,i=>`<div class="li" data-open="invoices:${esc(i.id)}" role="button" tabindex="0"><div class="m"><div class="t">${esc(i.client)}${i.number?' #'+esc(i.number):''}</div><div class="s">${i.status==='paid'?'Paid '+esc(nice(i.paidAt)):i.due?'Due '+esc(nice(i.due)):''}</div></div><span class="v">${money(i.amount)}</span>${i.status==='sent'?`<button class="mini" data-paid="${esc(i.id)}">Mark paid</button>`:''}</div>`,by('due'));
-V.requests=()=>header('My requests','home')+`<main><p class="note">Everything you send with “Suggest”. I read these each time we work on the app.</p>${S.requests.length?S.requests.slice().sort(by('createdAt',-1)).map(r=>`<div class="li"><div class="m"><div class="t">${esc(r.text)}</div><div class="s">${esc([({change:'Change',feature:'New feature',bug:'Problem'})[r.kind]||'',r.screen,nice((r.createdAt||'').slice(0,10))].filter(Boolean).join(' · '))}</div></div><span class="tag ${r.status==='done'?'ok':''}">${({new:'Sent',planned:'Planned',done:'Done'})[r.status]||'Sent'}</span></div>`).join(''):empty('No requests yet.')}</main>`;
+const RST={new:['Sent',''],building:['Building…','warn'],ready:['Ready to try','warn'],approved:['Publishing…','warn'],live:['Live','ok'],declined:['Not doing','']};
+V.requests=()=>{const rs=S.requests.slice().sort(by('createdAt',-1));const ready=rs.filter(r=>r.status==='ready');
+ return header('My requests','home')+`<main>${ready.length?`<div style="border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px"><div class="t" style="font-weight:600">${ready.length} change${ready.length>1?'s':''} ready to try</div><p class="note" style="margin:4px 0 12px">Open the preview, try it, then approve. The live app updates a few minutes after you approve.</p><div class="acts" style="flex-wrap:wrap"><a class="btn ghost" href="${PREVIEW}" style="text-decoration:none">Open preview</a><button class="btn" data-approve>Approve &amp; publish</button></div></div>`:''}
+ <p class="note">Send ideas with “Suggest”. Claude checks every hour, builds them into a preview, and you approve before anything goes live.</p>
+ ${rs.length?rs.map(r=>{const st=RST[r.status]||RST.new;return`<div class="li" style="align-items:flex-start"><div class="m"><div class="t">${esc(r.text)}</div><div class="s">${esc([({change:'Change',feature:'New feature',bug:'Problem'})[r.kind]||'',nice((r.createdAt||'').slice(0,10))].filter(Boolean).join(' · '))}</div>${r.summary?`<div class="s" style="color:var(--ink);margin-top:4px">${esc(r.summary)}</div>`:''}${(r.feedback||[]).map(f=>`<div class="s">↳ ${esc(f)}</div>`).join('')}${r.status==='ready'?`<button class="link" data-fix="${esc(r.id)}" style="padding:6px 0;min-height:36px">Request changes</button>`:''}</div><span class="tag ${st[1]}">${st[0]}</span></div>`}).join(''):empty('No requests yet.')}</main>`};
+const PREVIEW='/preview/#requests';
+const IN_PREVIEW=location.pathname.startsWith('/preview');
+async function approveAll(){if(!S.requests.some(r=>r.status==='ready')){toast('Nothing is waiting for approval.');return}const now=new Date().toISOString();for(const r of S.requests.filter(r=>r.status==='ready')){const{id,...x}=r;await save('requests',id,{...x,status:'approved',approvedAt:now})}toast('Approved. The live app updates in a few minutes.')}
+function fixSheet(id){openSheet(`<form id="xf"><h3>Request changes</h3><label class="fld"><span>What should change in the preview?</span><textarea name="t" required></textarea></label><div class="acts"><span class="sp"></span>${cancelBtn}<button class="btn">Send</button></div></form>`);setTimeout(()=>$('#xf textarea').focus(),60);
+ $('#xf').onsubmit=async e=>{e.preventDefault();const t=e.target.elements.t.value.trim();if(!t)return;dlg.close();const r=S.requests.find(x=>x.id===id);const{id:i,...x}=r;await save('requests',i,{...x,status:'new',feedback:[...(x.feedback||[]),t]});toast('Sent. Claude will rework it.')}}
+async function syncLive(){try{const res=await fetch('/release.txt',{cache:'no-store'});if(!res.ok)return;const rel=(await res.text()).trim();if(!rel)return;for(const r of S.requests.filter(r=>r.status==='approved'&&r.approvedAt&&r.approvedAt<=rel)){const{id,...x}=r;await save('requests',id,{...x,status:'live',liveAt:today()})}}catch(e){}}
 
 let view='home',lastView='';
 const route=()=>{const h=location.hash.slice(1);view=V[h]?h:'home';render()};
@@ -317,7 +328,7 @@ function visionSheet(){const s=SET().vision||{};openSheet(`<form id="vf"><h3>Vis
  $('#vf').onsubmit=e=>{e.preventDefault();const f=e.target;dlg.close();saveSettings({vision:{oneYear:f.elements.oneYear.value.trim(),tenYear:f.elements.tenYear.value.trim()}})}}
 function suggestSheet(){openSheet(`<form id="sf"><h3>Suggest a change</h3><div class="seg"><label><input type="radio" name="k" value="change" checked><span>Change</span></label><label><input type="radio" name="k" value="feature"><span>New feature</span></label><label><input type="radio" name="k" value="bug"><span>Problem</span></label></div><label class="fld"><span>What should be different?</span><textarea name="t" required placeholder="e.g. Show last month's leads next to this week's"></textarea></label><div class="acts"><a href="#requests" class="link" data-close style="padding:0">My requests</a><span class="sp"></span>${cancelBtn}<button class="btn">Send</button></div></form>`);
  setTimeout(()=>$('#sf textarea').focus(),60);
- $('#sf').onsubmit=async e=>{e.preventDefault();const f=e.target;const t=f.elements.t.value.trim();if(!t){f.elements.t.focus();return}dlg.close();await save('requests',null,{kind:f.elements.k.value,text:t,screen:view,status:'new',createdAt:new Date().toISOString()});toast('Sent. I’ll see it next time we work on the app.')}}
+ $('#sf').onsubmit=async e=>{e.preventDefault();const f=e.target;const t=f.elements.t.value.trim();if(!t){f.elements.t.focus();return}dlg.close();await save('requests',null,{kind:f.elements.k.value,text:t,screen:view,status:'new',createdAt:new Date().toISOString()});toast('Sent. Claude will build a preview for you to try within the hour.')}}
 function menuSheet(){openSheet(`<h3>Menu</h3><nav class="menu"><a href="#deals" data-close>Deals</a><a href="#clients" data-close>Clients</a><a href="#projects" data-close>Projects</a><a href="#invoices" data-close>Invoices</a><a href="#requests" data-close>My requests</a><a href="#home" data-close>Home</a><button id="signout">Sign out</button></nav>`);
  $('#signout').onclick=async()=>{dlg.close();try{localStorage.removeItem(CK())}catch(e){}if(sb)await sb.auth.signOut();location.hash='#home'}}
 
@@ -355,7 +366,7 @@ async function autopilot(){
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-close],[data-tick],[data-dadv],[data-padv],[data-iadv],[data-paid],[data-new],[data-add],[data-chip],[data-goal],[data-open],[data-suggest],[data-menu],[data-cash],[data-vision]');if(!t)return;const d=t.dataset;
+ const t=e.target.closest('[data-close],[data-tick],[data-dadv],[data-padv],[data-iadv],[data-paid],[data-new],[data-add],[data-chip],[data-goal],[data-open],[data-suggest],[data-approve],[data-fix],[data-menu],[data-cash],[data-vision]');if(!t)return;const d=t.dataset;
  if('close' in d){dlg.close();return}
  if(d.tick){e.stopPropagation();const k=S.tasks.find(x=>x.id===d.tick);const{id,...r}=k;save('tasks',id,{...r,done:!k.done,doneAt:!k.done?today():''});if(!k.done)toast('Done','Undo',()=>save('tasks',id,r));return}
  if(d.dadv){const x=S.deals.find(y=>y.id===d.dadv);const{id,...r}=x;const nx=ORDER[ORDER.indexOf(x.stage)+1];put('deals',id,{...r,stage:nx},x);if(nx!=='won')toast(`Moved to ${DEAL.find(s=>s[0]===nx)[1]}`,'Undo',()=>save('deals',id,r));return}
@@ -367,6 +378,8 @@ document.addEventListener('click',e=>{
  if(d.chip){const[k,v]=d.chip.split(':');ui[k]=v;keepUi();render();return}
  if(d.goal){goalSheet(d.goal);return}
  if('suggest' in d){suggestSheet();return}
+ if('approve' in d){approveAll();return}
+ if(d.fix){fixSheet(d.fix);return}
  if('menu' in d){menuSheet();return}
  if('cash' in d){cashSheet();return}
  if('vision' in d){visionSheet();return}
@@ -387,7 +400,7 @@ async function load(){
  for(const k of Object.keys(S))S[k]=[];
  for(const r of data){if(!S[r.kind])S[r.kind]=[];S[r.kind].push({...r.data,id:r.id})}
  cache();if(!dlg.open)render();
- autopilot();
+ autopilot();syncLive();
 }
 async function start(session){
  const nu=session?.user?.id||null;
@@ -407,6 +420,7 @@ async function start(session){
  }).subscribe();
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&uid&&!dlg.open)load()});
+if(IN_PREVIEW){const pv=$('#pv');pv.hidden=false;pv.style.display='flex';document.title='Preview · Systemata'}
 route();
 if(!window.supabase){$('#app').innerHTML='<main><p class="note">Couldn’t load. Check your connection and refresh.</p></main>'}
 else{

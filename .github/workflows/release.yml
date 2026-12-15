@@ -1,0 +1,36 @@
+# Publishes the approved preview to the live site.
+# Runs every 5 minutes and checks whether Tanner tapped "Approve & publish" in the app.
+name: Release approved changes
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check for an approval and publish
+        env:
+          SB_URL: https://jmdxzymoatcrvupazueo.supabase.co
+          SB_KEY: sb_publishable_vmax0TVr3KSUZFHllw9FPQ_vTWSkMzh
+        run: |
+          set -e
+          A=$(curl -sf -X POST "$SB_URL/rest/v1/rpc/release_pending" -H "apikey: $SB_KEY" -H "Content-Type: application/json" -d '{}' | tr -d '"')
+          CUR=$(cat release.txt 2>/dev/null || true)
+          echo "approved=$A live=$CUR"
+          if [ -z "$A" ] || [ ! "$A" \> "$CUR" ]; then echo "Nothing to publish"; exit 0; fi
+          git config user.name "Systemata"
+          git config user.email "noreply@systemata.co"
+          if git fetch origin next 2>/dev/null; then git merge --no-edit origin/next; fi
+          echo "$A" > release.txt
+          git add release.txt
+          git commit -m "Publish approved changes ($A)"
+          git push origin HEAD:main
+          git push -f origin HEAD:gh-pages
+          git push origin --delete next 2>/dev/null || true
