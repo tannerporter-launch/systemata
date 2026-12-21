@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intent Filter</title>
+<meta name="claude:search" content="A guided worksheet from Systemata for deciding whether a project, goal or opportunity is worth doing. It asks one plain question at a time, checks answers for vague wording, and fills in a one-page brief beside the questions. White question panel next to a deep green field. Also called a project brief, decision filter, go or no-go tool, or clarity worksheet.">
+<meta name="description" content="Answer eleven short questions to decide if a project, goal or opportunity is worth doing. Finish with a one-page brief.">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1512);--ink:light-dark(#1c1f1e,#eef3f0);--mute:light-dark(#59625e,#a3b0aa);--line:light-dark(#d8dedb,#2b3a34);--soft:light-dark(#eef4f1,#16241e);--em:light-dark(#0b3d2e,#3ddc97);--onem:light-dark(#fff,#06231a);--paper:light-dark(#fff,#101d18);--warn:light-dark(#8a4b00,#ffc46b);--warnbg:light-dark(#fff3df,#2e2211);--ok:light-dark(#0a6b47,#3ddc97);--field:#0b3d2e;--mint:#3ddc97}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+header{min-height:64px;display:flex;align-items:center;gap:10px;padding:10px max(16px,3vw);background:var(--field);color:#fff}
+header b{white-space:nowrap;font-weight:700;font-size:17px;flex:1}
+header svg{width:30px;height:30px;flex:none}
+header button{white-space:nowrap;background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;min-height:44px;padding:0 14px;font-weight:500}
+@media(max-width:420px){header{gap:6px}header b{font-size:15px}header button{padding:0 9px;font-size:14px}header svg{width:26px;height:26px}}
+header button:hover{background:#ffffff1c}
+.split{display:grid;grid-template-columns:minmax(0,1fr)}
+.ask{padding:clamp(24px,4vw,56px) max(16px,4vw);max-width:760px;width:100%;margin:0 auto}
+.side{background:var(--field);padding:clamp(20px,3vw,44px) max(16px,3vw)}
+@media(min-width:900px){.split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:calc(100vh - 64px)}.split .ask{margin:0}.side .paper{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto}#peek{display:none}}
+@media(max-width:899px){.wiz .side:not(.open){display:none}}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.06;letter-spacing:-.025em;margin:0 0 14px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.14;letter-spacing:-.02em;margin:0 0 8px;font-weight:700;text-wrap:balance;overflow-wrap:anywhere}
+h1:focus,h2:focus{outline:0}
+.lead{color:var(--mute);margin:0 0 22px;max-width:60ch}
+label,.lab{display:block;font-weight:600;margin:20px 0 6px}
+input[type=text],input[type=date],textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:12px 14px;min-height:48px}
+textarea{min-height:112px;resize:vertical;display:block}
+input:hover,textarea:hover{border-color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:8px 14px;text-align:left}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed=true]{background:var(--em);border-color:var(--em);color:var(--onem);font-weight:600}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.kinds .chip span{display:block;font-size:14px;font-weight:400;opacity:.8}
+.go{background:var(--em);color:var(--onem);border:0;border-radius:10px;min-height:48px;padding:0 22px;font-weight:600}
+.go:hover{filter:brightness(1.12)}
+.plain{background:none;border:0;min-height:44px;padding:0 10px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:28px}
+.steps{display:flex;gap:4px;margin:0 0 6px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--em)}
+.where{font-size:14px;color:var(--mute);margin:0 0 26px}
+.nudge{margin:8px 0 0;font-size:15px;color:var(--warn);background:var(--warnbg);border-radius:8px;padding:9px 12px}
+.nudge.good{color:var(--ok);background:var(--soft)}
+.nudge:empty{display:none}
+details{margin-top:16px;background:var(--soft);border-radius:10px;padding:0 14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+summary::before{content:"+";width:1.2em;font-weight:700}
+details[open] summary::before{content:"–"}
+details ul{margin:0 0 8px;padding-left:20px}
+details p{margin:0 0 14px}
+.crit{display:grid;grid-template-columns:26px minmax(0,1fr) 44px;gap:6px;align-items:start;margin-top:12px}
+.crit>span{padding-top:12px;font-weight:600;color:var(--mute)}
+.crit .x,.row .x{border:0;background:none;min-height:48px;min-width:44px;font-size:22px;color:var(--mute);border-radius:8px}
+.x:hover{background:var(--soft)}
+.crit .nudge{margin-top:5px}
+.sold{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.sold .chip{padding:0;text-align:center;font-weight:600;min-height:52px}
+.ends{display:flex;justify-content:space-between;gap:20px;font-size:14px;color:var(--mute);margin-top:6px}
+.paper{background:var(--paper);border-radius:6px;padding:clamp(18px,2.4vw,30px);box-shadow:0 14px 34px #0004}
+.paper h3{font-size:23px;line-height:1.15;letter-spacing:-.015em;margin:0 0 4px;overflow-wrap:anywhere}
+.paper .sub{color:var(--mute);font-size:14px;margin:0 0 6px}
+.paper section{border-top:1px solid var(--line);padding:11px 0}
+.paper h4{margin:0 0 3px;font-size:14px;font-weight:700;color:var(--em);display:flex;justify-content:space-between;align-items:center}
+.paper h4 button{font-size:14px;margin:-10px 0}
+.paper p{margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.paper .blank{height:9px;border-radius:4px;background:var(--soft);margin:7px 0;width:82%}
+.paper .now{background:var(--soft);margin-inline:-10px;padding-inline:10px;border-radius:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 24px}
+.paper ol{margin:0;padding-left:22px;font-size:15px}.paper li{overflow-wrap:anywhere;margin:3px 0}
+.tick{display:flex;gap:10px;margin:0;font-weight:400;padding:9px 0;font-size:15px;cursor:pointer;overflow-wrap:anywhere}
+.tick input{width:22px;height:22px;flex:none;accent-color:#0a6b47;margin:0}
+.tick input:checked+span{text-decoration:line-through;color:var(--mute)}
+.call{display:inline-block;border-radius:6px;padding:3px 10px;font-weight:700;font-size:15px;background:var(--em);color:var(--onem)}
+.call.c-wait{background:var(--warnbg);color:var(--warn)}.call.c-no{background:var(--soft);color:var(--ink)}
+.eg{color:#cfe6dc;font-size:14px;margin:0 0 10px}
+.full{background:var(--field);min-height:calc(100vh - 64px);padding:clamp(20px,4vw,48px) 16px}
+.full>div{max-width:860px;margin:0 auto}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.acts button{background:#ffffff14;color:#fff;border:1px solid #ffffff55;border-radius:10px;min-height:46px;padding:0 16px;font-weight:600}
+.acts button:first-child{background:var(--mint);color:#06231a;border-color:var(--mint)}
+.acts button:hover{filter:brightness(1.15)}
+.row{display:flex;align-items:center;border-top:1px solid var(--line)}
+.row .open{flex:1;border:0;background:none;text-align:left;padding:12px 4px;min-height:56px;font-weight:600;overflow-wrap:anywhere}
+.row .open:hover{background:var(--soft)}
+.row span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+footer{padding:18px max(16px,4vw);font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+footer p{margin:0 0 4px;max-width:90ch}
+#toast{width:max-content;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1c1f1e;color:#fff;border-radius:10px;padding:8px 16px;display:flex;gap:8px;align-items:center;min-height:48px;max-width:calc(100vw - 32px);z-index:9;border:1px solid #ffffff44}
+@media(max-width:480px){.sold{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media print{header,footer,.acts,.paper button,.noprint,#toast{display:none!important}.full{background:none;padding:0;min-height:0}.paper{box-shadow:none;padding:0}.paper section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#fff"/><path fill="#0b3d2e" d="M6 8h20v4H6zM6 20h20v4H6z"/><path fill="#0a9d68" d="M6 14h14v4H6z"/></svg>
+<b>Intent Filter</b>
+<button id="peek" type="button" hidden aria-expanded="false">See brief</button>
+<button id="home" type="button" hidden>All filters</button>
+</header>
+<main id="app"></main>
+<footer><p id="where">Saved in this browser as you type. Nobody at Systemata can see your answers.</p>
+<p>Made by Systemata. The thinking process is inspired by Dan Sullivan’s The Impact Filter®, a trademark of The Strategic Coach Inc. Systemata is not affiliated with or endorsed by Strategic Coach.</p></footer>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app'),KEY='systemata-intent-filter-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const has=s=>!!(s&&String(s).trim());
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})};
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+
+const KINDS={
+ biz:{t:'Business project',s:'Build, fix, launch or change something',who:['Me','My team','My customers','My family','The business']},
+ life:{t:'Personal goal',s:'Health, family, money, faith, learning',who:['Me','My spouse or partner','My kids','My friends','My community']},
+ yes:{t:'An opportunity',s:'Someone wants a yes from me',who:['Me','The person asking','My team','My customers','My family']},
+ hand:{t:'Something to hand off',s:'Another person will do the work',who:['Me','The person doing it','My team','My customers','My family']}};
+const EX={
+ biz:{name:'Hire a part-time bookkeeper',goal:'A bookkeeper closes our books by the 10th of every month, and I no longer touch receipts.',why:'I spend every Sunday night on receipts and still don’t know if we made money.',who:'I get my Sunday evenings back.',ideal:'It’s the 10th. A one-page report is in my inbox. I read it in ten minutes and know what we can spend.',worst:'Another year of guessing. I miss a tax deadline and pay a penalty.',best:'I see a cash problem two months early and fix it calmly.',crit:'Books are closed by the 10th, three months in a row',step:'Write the job post and send it to two people I trust'},
+ life:{name:'Get strong enough to hike with my kids',goal:'I can hike five miles with my kids without stopping to rest.',why:'They asked me to come last summer and I said no.',who:'My kids get a parent who says yes to the trail.',ideal:'We’re at the lake at the top, eating sandwiches. My knees don’t hurt.',worst:'They stop asking. I get slower every year.',best:'Saturday hikes become the thing our family does.',crit:'I walk three miles without stopping by March 1',step:'Walk one mile tonight after dinner'},
+ yes:{name:'Speak at the regional trade show',goal:'I give one 30-minute talk that brings in conversations with the right buyers.',why:'Our best customers came from meeting people face to face.',who:'My sales team gets warm conversations, not cold calls.',ideal:'The talk is over. Twelve people are waiting to ask me questions.',worst:'If I pass, a competitor takes the slot. We keep relying on ads.',best:'Two attendees become long-term customers.',crit:'Ten booked calls within two weeks of the talk',step:'Ask the organizer who attends and how many'},
+ hand:{name:'Hand off customer onboarding',goal:'Someone else runs onboarding from signed contract to first result, without asking me.',why:'New customers wait on me, and I’m the slowest part.',who:'New customers get an answer the same day.',ideal:'A customer finishes onboarding and I hear about it afterward.',worst:'We can’t take on more customers, because each one needs me.',best:'Onboarding takes half the time and I’m free to sell.',crit:'Three customers onboarded in a row without my help',step:'Record myself doing the next onboarding'}};
+const WHY=['Fix a problem that keeps coming back','Earn or save money','Get time back','Lower my stress','Keep a promise','Take care of someone','Grow or learn','I’m excited about it'];
+
+const STEPS=[
+ {k:'name',sec:'Focus',q:()=>'What are you thinking about doing?',lead:'Give it a short name, the way you’d say it to a friend.'},
+ {k:'by',sec:'Focus',q:()=>'When would you like it finished?',lead:'A rough date is fine. The later questions use it to picture the result.'},
+ {k:'goal',sec:'Purpose',q:()=>'When it’s finished, what will be true that isn’t true today?',lead:'One or two sentences. Describe the change, not the tasks.',help:['What could you do then that you can’t do now?','What would you stop doing?','If someone checked, what would they see?']},
+ {k:'why',sec:'Purpose',q:()=>'Why do you want this?',lead:'Pick every reason that’s true. Then say the biggest one in your own words.',help:['What happened recently that put this on your mind?','If you could only keep one reason, which one?','Is it your reason, or somebody else’s?']},
+ {k:'who',sec:'Importance',q:()=>'Who will feel the difference?',lead:'Pick the people it affects. For each one, finish the sentence.',help:['Who would thank you when it’s done?','Who is living with the problem right now?','Whose day changes the most?']},
+ {k:'ideal',sec:'Ideal outcome',q:f=>(f.by?'It’s '+day(f.by)+'. ':'')+'It’s done, and it went well. What do you see?',lead:'Describe one moment you could take a photo of. Then add how you feel.',help:['Where are you, and who’s there?','What is finished and sitting in front of you?','What are people saying?']},
+ {k:'worst',sec:'What’s at stake',q:()=>'What happens if you never do this?',lead:'Start with the bad version. Be honest and specific, because it shows whether this matters.',help:['What does the same problem look like a year from now?','What would it cost in money, time or trust?','Who would be let down?']},
+ {k:'best',sec:'What’s at stake',q:()=>'What’s the best thing that could come from it?',lead:'Now the good version. Go past “finished” to what it makes possible.',help:['What gets easier afterward?','What could you say yes to next?','What would you be proud to tell someone?']},
+ {k:'crit',sec:'Proof of success',q:()=>'How will you know it worked?',lead:'List three to eight results. Each should be something a stranger could check and answer yes or no.',help:['A number: how many, how much, how often?','A date: what is done, and by when?','A decision: what has been approved or signed?','A message: who has been told, or what have they said?']},
+ {k:'sold',sec:'Decision',q:()=>'Now that you’ve seen it all, how sold are you?',lead:'Go with your gut. A low number is useful: it can save you months.'},
+ {k:'next',sec:'Decision',q:()=>'What’s the first step?',lead:'Make it small enough to do in one sitting.',help:['What could you finish in 30 minutes?','Who do you need to talk to first?','What are you waiting on?']}];
+const SECS=[...new Set(STEPS.map(s=>s.sec))];
+const TEXT={goal:'Your answer',ideal:'What you see',worst:'If you don’t do it',best:'If it goes really well'};
+
+/* ---------- state ---------- */
+let S={list:[],cur:null,step:0,view:'home',draft:{name:'',kind:'biz'}},cloud=null,dl=null;
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.list))S={...S,...v}}catch(e){}};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('#where').textContent='This browser is blocking saved data. Copy your brief before you close the page.'}};
+const F=()=>S.list.find(f=>f.id===S.cur&&!f.gone);
+const live=()=>S.list.filter(f=>!f.gone).sort((a,b)=>b.up-a.up);
+let timers={};
+const touch=f=>{f.up=Date.now();keep();push(f)};
+const push=f=>{if(!cloud)return;clearTimeout(timers[f.id]);timers[f.id]=setTimeout(async()=>{
+ if(cloud.busy[f.id])return push(f);cloud.busy[f.id]=1;
+ try{await cloud.db.doc(cloud.path+'/'+f.id).set(JSON.parse(JSON.stringify(f)))}catch(e){$('#where').textContent='Saved in this browser. Your Claude account copy didn’t update; it will retry on your next change.'}
+ cloud.busy[f.id]=0},900)};
+const fresh=(name,kind)=>({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,name,by:'',goal:'',why:[],whyText:'',who:{},ideal:'',feel:'',worst:'',best:'',crit:[{t:''},{t:''},{t:''}],sold:0,change:'',call:'',next:'',nextBy:'',owner:'',up:Date.now()});
+
+/* ---------- plain-language checks ---------- */
+const VAGUE=/\b(better|improved?|improving|more|less|good|great|nicer?|successful(?:ly)?|success|soon|faster|easier|optimi[sz]ed?|grow(?:th)?|efficient(?:ly)?|quality|effective(?:ly)?|happy|happier|a lot|several|some)\b/i;
+const FACT=/\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|zero|half|double|every|each|no|never|without|daily|weekly|monthly|january|february|march|april|june|july|august|september|october|november|december|monday|tuesday|wednesday|thursday|friday|saturday|sunday|signed|sent|hired|published|approved|paid|launched|live|delivered|decided|written|booked|finished|completed?|sold|closed|cancell?ed|moved|opened|installed|trained|documented)\b/i;
+const vague=t=>{const m=t.match(VAGUE);return m&&!FACT.test(t)?m[0]:''};
+const nudge=t=>{t=(t||'').trim();if(!t)return'';const v=vague(t);
+ if(v)return`“${v}” can mean many things. What would you see or count?`;
+ if(t.split(/\s+/).length<5)return'Good start. Add one detail, so it still makes sense to you in a month.';return''};
+const check=t=>{t=(t||'').trim();if(!t)return null;const v=vague(t);
+ if(v)return{ok:0,m:`How would you measure “${v}”? Add a number, a date or a clear yes-or-no fact.`};
+ if(FACT.test(t))return{ok:1,m:'Clear. Someone else could check this.'};
+ return{ok:0,m:'Could a stranger check this? Try adding a number or a date.'}};
+const gaps=f=>{const g=[],c=f.crit.filter(x=>has(x.t)),soft=c.filter(x=>!check(x.t).ok).length;
+ if(!has(f.goal))g.push(['goal','Say what will be different when it’s done']);
+ if(!has(f.worst))g.push(['worst','Say what happens if you never do it']);
+ if(!has(f.ideal))g.push(['ideal','Picture the finished result']);
+ if(c.length<3)g.push(['crit',c.length?'Add '+(3-c.length)+' more way'+(c.length===2?'':'s')+' to know it worked':'List how you’ll know it worked']);
+ else if(soft)g.push(['crit','Make '+soft+' success result'+(soft>1?'s':'')+' easier to check']);
+ return g};
+const CALL={go:'Go',wait:'Not yet',no:'Let it go'};
+
+/* ---------- brief ---------- */
+const whoList=f=>Object.entries(f.who).map(([k,v])=>has(v)?k+': '+v:k);
+const brief=(f,{edit,now}={})=>{
+ const blank='<div class="blank"></div><div class="blank" style="width:56%"></div>';
+ const sec=(t,k,body,n=[k])=>`<section${now&&n.includes(now)?' class="now"':''}><h4>${t}${edit?`<button class="plain" type="button" data-edit="${k}" aria-label="Edit ${t}">Edit</button>`:''}</h4>${body||(edit?'<p style="color:var(--mute)">Not answered</p>':blank)}</section>`;
+ const p=t=>has(t)?`<p>${esc(t.trim())}</p>`:'';
+ const c=f.crit.map((x,i)=>[x,i]).filter(([x])=>has(x.t)),met=c.filter(([x])=>x.ok).length;
+ return`<h3>${esc(f.name||'Your project')}</h3><p class="sub">${KINDS[f.kind].t}${f.by?' · finished by '+day(f.by):''}</p>
+ ${f.call&&(edit||f.sold)?`<p><span class="call c-${f.call}">${CALL[f.call]}</span> ${f.sold?'Sold '+f.sold+' out of 10':''}${edit?' <button class="plain" type="button" data-edit="sold">Change decision</button>':''}</p>`:''}
+ ${sec('Purpose','goal',p(f.goal)+p(f.why.join('. ')+(f.why.length?'.':''))+p(f.whyText),['goal','why'])}
+ ${sec('Why it matters','who',whoList(f).map(p).join(''))}
+ ${sec('Ideal outcome','ideal',p(f.ideal)+(has(f.feel)?p('I feel: '+f.feel):''))}
+ <div class="two">${sec('If it goes well','best',p(f.best))}${sec('If I never do it','worst',p(f.worst))}</div>
+ ${sec('How I’ll know it worked'+(edit&&c.length?` (${met} of ${c.length} met)`:''),'crit',!c.length?'':edit?c.map(([x,i])=>`<label class="tick"><input type="checkbox" id="met${i}" data-met="${i}"${x.ok?' checked':''}><span>${esc(x.t)}</span></label>`).join(''):'<ol>'+c.map(([x])=>`<li>${esc(x.t)}</li>`).join('')+'</ol>')}
+ ${has(f.change)&&f.call!=='go'?sec('What would have to change','sold',p(f.change)):''}
+ ${f.call&&f.call!=='go'?'':sec('First step','next',p(f.next)+(has(f.owner)||f.nextBy?p([has(f.owner)?'Who: '+f.owner:'',f.nextBy?'By '+day(f.nextBy):''].filter(Boolean).join(' · ')):''))}`};
+const plain=f=>{const o=[f.name.toUpperCase(),KINDS[f.kind].t+(f.by?', finished by '+day(f.by):'')],a=(t,...b)=>{b=b.filter(has);if(b.length)o.push('',t,...b)};
+ if(f.call)o.push('Decision: '+CALL[f.call]+(f.sold?' (sold '+f.sold+' out of 10)':''));
+ a('PURPOSE',f.goal,f.why.join('; '),f.whyText);a('WHY IT MATTERS',...whoList(f).map(x=>'- '+x));
+ a('IDEAL OUTCOME',f.ideal,has(f.feel)?'I feel: '+f.feel:'');a('IF IT GOES WELL',f.best);a('IF I NEVER DO IT',f.worst);
+ a('HOW I’LL KNOW IT WORKED',...f.crit.filter(x=>has(x.t)).map((x,i)=>(i+1)+'. '+x.t+(x.ok?' (met)':'')));
+ if(f.call!=='go')a('WHAT WOULD HAVE TO CHANGE',f.change);
+ if(!f.call||f.call==='go')a('FIRST STEP',f.next,has(f.owner)?'Who: '+f.owner:'',f.nextBy?'By '+day(f.nextBy):'');
+ return o.join('\n')};
+
+const demo=()=>{const e=EX.biz;return{...fresh(e.name,'biz'),by:plus(90),goal:e.goal,why:['Get time back'],whyText:e.why,who:{Me:e.who},ideal:e.ideal,feel:'Calm and in control',worst:e.worst,best:e.best,crit:[{t:e.crit},{t:'I spend under 30 minutes a month on the books'},{t:'Taxes are filed before the deadline with no penalty'}],sold:9,call:'go',next:e.step,owner:'Me',nextBy:plus(3)}};
+
+/* ---------- views ---------- */
+const kindBtns=k=>`<div class="kinds" role="group" aria-label="Type">${Object.entries(KINDS).map(([id,x])=>`<button type="button" class="chip" data-kind="${id}" aria-pressed="${k===id}">${x.t}<span>${x.s}</span></button>`).join('')}</div>`;
+const field=(id,label,v,ph,area)=>`<label for="${id}">${label}</label>`+(area?`<textarea id="${id}" data-f="${id}" placeholder="${esc(ph||'')}">${esc(v)}</textarea>`:`<input type="text" id="${id}" data-f="${id}" value="${esc(v)}" placeholder="${esc(ph||'')}" autocomplete="off">`);
+const row=f=>{const c=f.crit.filter(x=>has(x.t)),m=c.filter(x=>x.ok).length;
+ return`<div class="row"><button class="open" type="button" data-open="${f.id}">${esc(f.name)}<span>${f.call?CALL[f.call]+(f.call==='go'&&c.length?' · '+m+' of '+c.length+' results met':''):'In progress'}${f.by?' · '+day(f.by):''}</span></button><button type="button" class="plain" data-dup="${f.id}" aria-label="Copy ${esc(f.name)} to a new filter">Reuse</button><button type="button" class="x" data-del="${f.id}" aria-label="Delete ${esc(f.name)}">×</button></div>`};
+function home(){const l=live(),d=S.draft;
+ app.innerHTML=`<div class="split"><div class="ask"><h1 tabindex="-1">Decide if it’s worth doing before you start</h1>
+ <p class="lead">Answer eleven short questions, one at a time. You’ll finish with a clear yes, not yet or no, and a one-page brief you can share.</p>
+ <form id="start"><label for="dname">What are you thinking about doing?</label><input type="text" id="dname" value="${esc(d.name)}" placeholder="${esc(EX[d.kind].name)}" autocomplete="off">
+ <p class="nudge" id="dn" role="status"></p><p class="lab">What kind of thing is it?</p>${kindBtns(d.kind)}<div class="nav"><button class="go">Start</button></div></form>
+ ${l.length?`<p class="lab" style="margin-top:40px">Your filters</p>${l.map(row).join('')}`:''}
+ <div class="nav">${l.length?'<button type="button" class="plain" id="backup">Copy a backup</button>':''}<button type="button" class="plain" id="restore">Restore a backup</button></div>
+ <div id="rbox" hidden><label for="rtext">Paste your backup here</label><textarea id="rtext"></textarea><div class="nav"><button type="button" class="go" id="rgo">Restore</button></div></div>
+ </div><aside class="side" aria-label="Example"><p class="eg">Example of a finished brief</p><div class="paper">${brief(demo())}</div></aside></div>`}
+
+const order=f=>STEPS.filter(s=>s.k!=='next'||f.call==='go'||!f.call);
+function wiz(){const f=F();if(!f)return go('home');const st=order(f);S.step=Math.min(S.step,st.length-1);const s=st[S.step],e=EX[f.kind];let b='';
+ if(s.k==='name')b=field('name','Name',f.name,e.name)+'<p class="lab">What kind of thing is it?</p>'+kindBtns(f.kind);
+ if(s.k==='by')b=`<div class="chips" role="group" aria-label="Quick dates">${[['2 weeks',14],['30 days',30],['90 days',90],['6 months',182],['1 year',365]].map(([t,n])=>`<button type="button" class="chip" data-by="${plus(n)}" aria-pressed="${f.by===plus(n)}">${t}</button>`).join('')}</div><label for="by">Or pick a date</label><input type="date" id="by" data-f="by" value="${f.by}">`;
+ if(TEXT[s.k])b=field(s.k,TEXT[s.k],f[s.k],'',1)+`<p class="nudge" id="n-${s.k}" role="status">${esc(nudge(f[s.k]))}</p>`;
+ if(s.k==='ideal')b+=field('feel','How do you feel in that moment?',f.feel,'Proud, calm, relieved');
+ if(s.k==='why')b=`<div class="chips" role="group" aria-label="Reasons">${WHY.map((w,i)=>`<button type="button" class="chip" data-why="${i}" aria-pressed="${f.why.includes(w)}">${w}</button>`).join('')}</div>`+field('whyText','The biggest reason, in one sentence',f.whyText,'',1);
+ if(s.k==='who')b=whoBody(f);
+ if(s.k==='crit')b=`<div id="crits">${f.crit.map(critRow).join('')}</div><div class="nav" style="margin-top:12px"><button type="button" class="chip" id="addc"${f.crit.length>=8?' hidden':''}>Add another result</button></div>`;
+ if(s.k==='sold')b=soldBody(f);
+ if(s.k==='next')b=field('next','First step',f.next,e.step)+field('owner',f.kind==='hand'?'Who will own this?':'Who does it?',f.owner,'Me')+`<label for="nextBy">By when?</label><input type="date" id="nextBy" data-f="nextBy" value="${f.nextBy}">`;
+ const eg={why:e.why,who:e.who,next:e.step}[s.k]||e[s.k];
+ app.innerHTML=`<div class="split wiz"><div class="ask"><div class="steps" aria-hidden="true">${st.map((_,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div>
+ <p class="where">${s.sec}, question ${S.step+1} of ${st.length}</p><h2 tabindex="-1">${esc(s.q(f))}</h2><p class="lead">${s.lead}</p>${b}
+ ${s.help?`<details><summary>I’m stuck</summary><p>Answer just one of these:</p><ul>${s.help.map(h=>`<li>${h}</li>`).join('')}</ul><p><b>Example:</b> ${esc(eg)}</p></details>`:''}
+ <div class="nav">${S.step?'<button type="button" class="chip" id="back">Back</button>':''}<button type="button" class="go" id="fwd">${S.step===st.length-1?'See my brief':'Next'}</button><button type="button" class="plain" id="skip">Skip to brief</button></div></div>
+ <aside class="side" id="side" aria-label="Your brief so far"><p class="eg">Your brief so far</p><div class="paper" id="pre">${brief(f,{now:s.k})}</div></aside></div>`}
+const whoBody=f=>{const names=[...new Set([...KINDS[f.kind].who,...Object.keys(f.who)])];
+ return`<div class="chips" role="group" aria-label="People">${names.map(n=>`<button type="button" class="chip" data-who="${esc(n)}" aria-pressed="${n in f.who}">${esc(n)}</button>`).join('')}</div>
+ <label for="other">Someone else</label><div style="display:flex;gap:8px"><input type="text" id="other" placeholder="Name or group" autocomplete="off"><button type="button" class="chip" id="addw">Add</button></div>
+ <div id="whos">${Object.entries(f.who).map(([n,v],i)=>`<label for="w${i}">What gets better for ${esc(n==='Me'?'you':n.replace(/^My /,'your ').replace(/^The /,'the '))}?</label><input type="text" id="w${i}" data-w="${esc(n)}" value="${esc(v)}" autocomplete="off">`).join('')}</div>`};
+const critRow=(x,i)=>{const c=check(x.t);return`<div class="crit"><span>${i+1}</span><div><input type="text" id="c${i}" data-c="${i}" value="${esc(x.t)}" aria-label="Result ${i+1}" autocomplete="off"><p class="nudge${c&&c.ok?' good':''}" id="cn${i}" role="status">${c?esc(c.m):''}</p></div><button type="button" class="x" data-cx="${i}" aria-label="Remove result ${i+1}">×</button></div>`};
+const soldBody=f=>{const g=gaps(f),n=f.sold;let r='';
+ if(n){const sug=n>=8?'go':n>=5?'wait':'no';
+  r=`<p class="lead" style="margin:22px 0 0;color:var(--ink)">${n>=8?'You’re sold. That’s the signal to start.':n>=5?'You’re partly sold. Something needs to change before you commit.':'You’re not sold, and that’s a good thing to learn now. Letting go frees you for something better.'}</p>`
+  +(n<8?field('change',n>=5?'What would make it a 9?':'What would have to change for you to want this?',f.change,'',1):'')
+  +(g.length&&n>=5?`<p class="lab">Before you decide, these would help</p><div class="chips">${g.map(([k,t])=>`<button type="button" class="chip" data-edit="${k}">${t}</button>`).join('')}</div>`:'')
+  +`<p class="lab">Your decision</p><div class="chips" role="group" aria-label="Decision">${Object.entries(CALL).map(([k,t])=>`<button type="button" class="chip" data-call="${k}" aria-pressed="${(f.call||sug)===k}">${t}</button>`).join('')}</div>`}
+ return`<div class="sold" role="group" aria-label="How sold are you, 1 to 10">${[...Array(10)].map((_,i)=>`<button type="button" class="chip" data-sold="${i+1}" aria-pressed="${n===i+1}">${i+1}</button>`).join('')}</div><div class="ends"><span>1: I don’t want to</span><span>10: I can’t wait</span></div>${r}`};
+function done(){const f=F();if(!f)return go('home');const g=gaps(f);
+ app.innerHTML=`<div class="full"><div><div class="acts"><button type="button" id="copy">Copy brief</button>${window.claude?.use?`<button type="button" id="save"${dl?'':' hidden'}>Download to print</button>`:'<button type="button" id="print">Print or save as PDF</button>'}<button type="button" data-dup="${f.id}">Reuse for something new</button></div>
+ <div class="paper"><h2 class="sr" tabindex="-1" style="position:absolute;opacity:0;pointer-events:none">Your brief</h2>${brief(f,{edit:1})}${!f.call?'<section><p>You haven’t decided yet.</p><button type="button" class="go" data-edit="sold">Decide now</button></section>':g.length&&f.call!=='no'?`<section class="noprint"><h4>To make this stronger</h4><div class="chips" style="margin-top:8px">${g.map(([k,t])=>`<button type="button" class="chip" data-edit="${k}">${t}</button>`).join('')}</div></section>`:''}</div></div></div>`}
+
+function draw(focus=1){({home,wiz,done}[S.view]||home)();$('#home').hidden=S.view==='home';$('#peek').hidden=S.view!=='wiz';$('#peek').textContent='See brief';$('#peek').setAttribute('aria-expanded',false);
+ if(focus){scrollTo(0,0);const t=S.view==='wiz'&&matchMedia('(pointer:fine)').matches&&app.querySelector('.ask input[type=text],.ask textarea');(t||app.querySelector('h1,h2'))?.focus({preventScroll:true})}}
+function go(v,step){S.view=v;if(step!=null)S.step=step;keep();draw()}
+const toast=(m,undo)=>{const t=$('#toast');t.textContent=m;if(undo){const b=document.createElement('button');b.className='plain';b.textContent='Undo';b.onclick=()=>{undo();t.hidden=true};t.append(b)}t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,undo?8000:3500)};
+const pre=()=>{const f=F(),p=$('#pre');if(p&&f)p.innerHTML=brief(f,{now:order(f)[S.step].k})};
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?m:'Your browser blocked copying. Select the text and copy it by hand.')}};
+const redo=(html,sel)=>{const box=app.querySelector('.ask'),h=box.querySelector('.lead'),nav=box.querySelector(':scope>details')||box.querySelector(':scope>.nav:last-child');while(h.nextSibling!==nav)h.nextSibling.remove();h.insertAdjacentHTML('afterend',html);if(sel)app.querySelector(sel)?.focus();pre()};
+const next=()=>{const f=F(),st=order(f),v=hint();if(v&&v!==warned){warned=v;$('#fwd').textContent='Keep it and go on';return}
+ if(st[S.step].k==='sold'&&f.sold&&!f.call){f.call=f.sold>=8?'go':f.sold>=5?'wait':'no';touch(f)}
+ const n=order(f);S.step>=n.length-1?go('done'):go('wiz',S.step+1)};
+const begin=()=>{const n=$('#dname').value.trim();if(!n){$('#dn').textContent='Type a few words first. “'+EX[S.draft.kind].name+'” is enough.';$('#dname').focus();return}
+ const f=fresh(n,S.draft.kind);S.list.push(f);S.cur=f.id;S.draft={name:'',kind:'biz'};touch(f);go('wiz',1)};
+
+/* ---------- events ---------- */
+addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='start')begin()});
+addEventListener('input',e=>{const t=e.target,f=F();
+ if(t.id==='dname'){S.draft.name=t.value;$('#dn').textContent='';keep();return}
+ if(S.view==='home'||!f)return;
+ if(t.dataset.f){f[t.dataset.f]=t.value;const n=$('#n-'+t.id);if(n)n.textContent='';if(t.id==='by')app.querySelectorAll('[data-by]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.by===t.value))}
+ else if(t.dataset.c!=null){f.crit[t.dataset.c].t=t.value;const n=$('#cn'+t.dataset.c),c=check(t.value);if(c?.ok){n.className='nudge good';n.textContent=c.m}else n.textContent=''}
+ else if(t.dataset.w!=null)f.who[t.dataset.w]=t.value;
+ else if(t.dataset.met!=null){f.crit[t.dataset.met].ok=t.checked;touch(f);const id=t.id;done();$('#'+id).focus();return}
+ else return;
+ touch(f);pre();clearTimeout(hintT);hintT=setTimeout(hint,1100)});
+/* wording hints wait for a pause in typing; Next stops once if an answer is still vague */
+let hintT,warned='';
+const hint=()=>{clearTimeout(hintT);const f=F();if(!f||S.view!=='wiz')return'';let stop='';
+ app.querySelectorAll('[data-c]').forEach(t=>{const c=check(t.value),m=$('#cn'+t.dataset.c);m.className='nudge'+(c?.ok?' good':'');m.textContent=c?c.m:'';if(c&&!c.ok)stop+=t.value});
+ for(const k in TEXT){const m=$('#n-'+k);if(m){m.textContent=nudge(f[k]);if(vague(f[k]))stop+=f[k]}}
+ return stop};
+addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.isComposing||S.view!=='wiz')return;
+ if(t.id==='other'){e.preventDefault();$('#addw').click()}
+ else if(t.dataset.c!=null){e.preventDefault();const n=$('#c'+(+t.dataset.c+1));n?n.focus():$('#addc').hidden||$('#addc').click()}
+ else if(t.matches('input[type=text]')||(t.matches('textarea')&&(e.metaKey||e.ctrlKey))){e.preventDefault();next()}});
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=F(),d=b.dataset;
+ if(b.id==='home')return go('home');
+ if(b.id==='peek'){const o=$('#side').classList.toggle('open');b.textContent=o?'Hide brief':'See brief';b.setAttribute('aria-expanded',o);if(o)$('#side').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});else scrollTo(0,0);return}
+ if(d.kind){if(S.view==='home'){S.draft.kind=d.kind;$('#dname').placeholder=EX[d.kind].name;keep()}else{f.kind=d.kind;touch(f);pre()}app.querySelectorAll('[data-kind]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(d.open){S.cur=d.open;const x=F();return x.call?go('done'):go('wiz',Math.max(1,order(x).findIndex(s=>!filled(x,s.k))))}
+ if(d.dup){const o=S.list.find(x=>x.id===d.dup),n={...JSON.parse(JSON.stringify(o)),id:fresh('','biz').id,name:o.name+' (copy)',sold:0,call:'',change:'',by:'',nextBy:''};n.crit.forEach(c=>delete c.ok);S.list.push(n);S.cur=n.id;touch(n);return go('wiz',0)}
+ if(d.del){const x=S.list.find(x=>x.id===d.del);x.gone=true;touch(x);draw(0);return toast('Deleted “'+x.name+'”',()=>{delete x.gone;touch(x);draw(0)})}
+ if(b.id==='backup')return copy(JSON.stringify(live()),'Backup copied. Paste it somewhere safe.');
+ if(b.id==='restore'){$('#rbox').hidden=false;$('#rtext').focus();return}
+ if(b.id==='rgo'){try{const a=JSON.parse($('#rtext').value);if(!Array.isArray(a))throw 0;const good=a.map(clean).filter(Boolean);if(!good.length)throw 0;good.forEach(x=>{const i=S.list.findIndex(y=>y.id===x.id);i<0?S.list.push(x):S.list[i]=x;touch(x)});draw(0);toast('Restored '+good.length+(good.length>1?' filters':' filter'))}catch(e){toast('That doesn’t look like a backup. Paste the whole thing.')}return}
+ if(!f)return;
+ if(d.edit){return go('wiz',order(f).findIndex(s=>s.k===d.edit))}
+ if(b.id==='back')return go('wiz',S.step-1);
+ if(b.id==='fwd')return next();
+ if(b.id==='skip')return go('done');
+ if(d.by){f.by=d.by;$('#by').value=d.by;app.querySelectorAll('[data-by]').forEach(x=>x.setAttribute('aria-pressed',x===b));touch(f);return pre()}
+ if(d.why){const w=WHY[d.why],i=f.why.indexOf(w);i<0?f.why.push(w):f.why.splice(i,1);b.setAttribute('aria-pressed',i<0);touch(f);return pre()}
+ if(d.who){const n=d.who;let had=n in f.who;const old=f.who[n];if(had){delete f.who[n];if(has(old))toast('Removed '+n,()=>{f.who[n]=old;touch(f);if(S.view==='wiz')draw(0)})}else f.who[n]='';touch(f);return redo(whoBody(f),had?`[data-who="${CSS.escape(n)}"]`:`[data-w="${CSS.escape(n)}"]`)}
+ if(b.id==='addw'){const n=$('#other').value.trim();if(!n)return $('#other').focus();if(!(n in f.who))f.who[n]='';touch(f);return redo(whoBody(f),`[data-w="${CSS.escape(n)}"]`)}
+ if(b.id==='addc'){if(f.crit.length>=8)return;f.crit.push({t:''});touch(f);$('#crits').insertAdjacentHTML('beforeend',critRow({t:''},f.crit.length-1));b.hidden=f.crit.length>=8;return $('#c'+(f.crit.length-1)).focus()}
+ if(d.cx){const [x]=f.crit.splice(+d.cx,1);if(!f.crit.length)f.crit.push({t:''});touch(f);draw(0);if(has(x.t))toast('Removed one result',()=>{f.crit.splice(+d.cx,0,x);f.crit=f.crit.filter((c,i)=>i<8);touch(f);if(S.view==='wiz')draw(0)});return}
+ if(d.sold){f.sold=+d.sold;f.call='';touch(f);return redo(soldBody(f),`[data-sold="${f.sold}"]`)}
+ if(d.call){f.call=d.call;touch(f);draw(0);return app.querySelector(`[data-call="${d.call}"]`)?.focus()}
+ if(b.id==='copy')return copy(plain(f),'Brief copied. Paste it into an email or message.');
+ if(b.id==='print')return print();
+ if(b.id==='save'){const css=document.querySelector('style').textContent,doc='<!DOCTYPE html><html lang="en" data-theme="light"><meta charset="utf-8"><title>'+esc(f.name)+'</title><style>'+css+'body{max-width:760px;margin:32px auto;padding:0 20px}.paper{box-shadow:none;padding:0}</style><div class="paper">'+brief(f)+'</div></html>';
+  dl.save({filename:(f.name.replace(/[^\w ]+/g,'').trim().slice(0,60)||'brief')+'.html',data:new Blob([doc],{type:'text/html'})}).then(()=>toast('Saved. Open the file and print it.')).catch(()=>toast('The download didn’t go through. Copy the brief instead.'))}
+});
+const filled=(f,k)=>k==='why'?f.why.length||has(f.whyText):k==='who'?Object.keys(f.who).length:k==='crit'?f.crit.some(x=>has(x.t)):k==='sold'?f.sold>0:has(f[k]);
+/* anything loaded from a backup or an account is reshaped to known fields first */
+const clean=x=>{if(!x||typeof x!=='object'||!/^f[a-z0-9]{6,20}$/.test(x.id))return null;const f=fresh('','biz');
+ for(const k of['name','goal','whyText','ideal','feel','worst','best','change','next','owner'])f[k]=String(x[k]??'').slice(0,5000);
+ for(const k of['by','nextBy'])f[k]=/^\d{4}-\d\d-\d\d$/.test(x[k])?x[k]:'';
+ f.id=x.id;f.kind=KINDS[x.kind]?x.kind:'biz';f.call=CALL[x.call]?x.call:'';f.sold=Math.min(10,Math.max(0,x.sold|0));f.up=+x.up||Date.now();
+ f.why=(Array.isArray(x.why)?x.why:[]).filter(w=>WHY.includes(w));f.who=Object.fromEntries(Object.entries(x.who||{}).slice(0,20).map(([k,v])=>[k,String(v)]));
+ f.crit=(Array.isArray(x.crit)?x.crit:[]).slice(0,8).map(c=>({t:String(c?.t??''),...(c?.ok?{ok:true}:{})}));if(!f.crit.length)f.crit=[{t:''}];if(x.gone)f.gone=true;return f};
+
+/* ---------- start, then optional account sync ---------- */
+const start=d=>{load();if(d?.S&&!S.list.length)S=d.S;S.list=S.list.map(clean).filter(Boolean);draw(0)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data);
+(async()=>{if(!window.claude?.use)return;
+ claude.use('downloads').then(x=>{dl=x;const b=$('#save');if(b&&x)b.hidden=false}).catch(()=>{});
+ try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+  const path='data/users/'+id,snap=await db.collection(path).get(),seen={};
+  cloud={db,path,busy:{}};let ch=0;
+  snap.docs.forEach(s=>{const x=clean(s.data());if(!x)return;seen[x.id]=x.up;const i=S.list.findIndex(y=>y.id===x.id);if(i<0){S.list.push(x);ch=1}else if(x.up>S.list[i].up){S.list[i]=x;ch=1}});
+  S.list.forEach(f=>{if(!(seen[f.id]>=f.up))push(f)});
+  $('#where').textContent='Saved privately to your Claude account and this browser as you type.';
+  if(ch){keep();if(S.view==='home'&&document.activeElement?.id!=='dname')draw(0)}
+ }catch(e){}})();
+}
+</script>
+</body>
+</html>

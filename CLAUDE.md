@@ -7,6 +7,7 @@ EOS-based: Home = Pulse / Priorities / Blockers. Plan: Notion "Systemata app pla
 - `index.html` (all UI + logic), `supabase.js` (bundled supabase-js), `privacy.html`, `manifest.json`, icons.
 - Supabase project `jmdxzymoatcrvupazueo`: one table `public.records(id, user_id, kind, data jsonb, updated_at)`, owner-only RLS.
   Kinds: deals, clients, tasks, invoices, projects, rocks, issues, seats, requests, settings.
+- `filter/index.html`: Intent Filter, a public standalone worksheet for clients at /filter/. No sign-in; answers stay in the visitor's browser. Keeps its own green look.
 - Hosting: GitHub Pages from branch `gh-pages`. Live = `main`. Preview = branch `next`, served at /preview/.
 
 ## Rules
