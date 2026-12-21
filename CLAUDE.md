@@ -12,7 +12,7 @@ EOS-based: Home = Pulse / Priorities / Blockers. Plan: Notion "Systemata app pla
 
 ## Rules
 - Neutral design: white, thin gray lines, dark gray text. No bright colors, no burnt orange, no near-black backgrounds.
-- Home: exactly 3 one-word buttons, no scroll.
+- Home: exactly 3 one-word buttons, no scroll. A small text link to /filter/ sits under them (Tanner asked, 2026-12-21); the sign-in screen links to it too.
 - Plain-English copy; Tanner is not a developer. Never ask him for API keys or code tasks.
 - Keep it one file, no build step, no new paid services.
 - Commit as: `git -c user.name=Systemata -c user.email=noreply@systemata.co commit`.

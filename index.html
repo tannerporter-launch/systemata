@@ -21,9 +21,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.home{height:100dvh;display:grid;grid-template-rows:1fr 1fr 1fr;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.home{height:100dvh;display:grid;grid-template-rows:1fr 1fr 1fr auto;gap:12px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
 .home a{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:20px;text-decoration:none;font-size:30px;font-weight:500;letter-spacing:-.01em;color:var(--ink);background:var(--bg)}
 .home a:active{background:var(--soft)}
+.home a.tool{border:0;min-height:44px;font-size:15px;letter-spacing:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 8px 0}
 .bar .in{display:flex;align-items:center;gap:4px;min-height:56px;max-width:760px;margin:0 auto}
 .bar h1{flex:1;font-size:19px;font-weight:600;margin:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -112,6 +113,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   <div class="or">or get a sign-in link by email</div>
   <form id="mailf"><input id="mail" type="email" autocomplete="email" placeholder="you@company.com" aria-label="Email" required><button class="btn" style="width:100%;margin-top:10px">Email me a link</button></form>
   <p id="authMsg" role="status"></p>
+  <p style="text-align:center;font-size:15px;margin:16px 0 0;padding-top:20px;border-top:1px solid var(--line)">Big decision? <a href="/filter/" style="font-weight:600;display:inline-block;padding:10px 0">Try the Intent Filter</a><br><span style="font-size:13px;color:var(--mute)">Free, no sign-in needed</span></p>
   <p style="text-align:center;font-size:13px;margin:8px 0 0"><a href="privacy.html" style="color:var(--mute)">Privacy policy</a></p>
  </div>
 </section>
@@ -213,7 +215,7 @@ const header=(title,back,add)=>`<header class="bar"><div class="in"><a class="ib
 const metricRow=(k,label,x,src)=>`<button class="li" data-goal="${k}"><div class="m"><div class="t">${esc(label)}</div>${src?`<div class="s">${esc(src)}</div>`:''}</div><span class="v">${fmt(k,x[k])}</span><span class="g">${fmtGoal(k)}</span>${mark(met(k,x[k]))}</button>`;
 const empty=t=>`<div class="empty">${t}</div>`;
 const V={};
-V.home=()=>`<nav class="home" aria-label="Home"><a href="#pulse">Pulse</a><a href="#priorities">Priorities</a><a href="#blockers">Blockers</a></nav>`;
+V.home=()=>`<nav class="home" aria-label="Home"><a href="#pulse">Pulse</a><a href="#priorities">Priorities</a><a href="#blockers">Blockers</a><a class="tool" href="/filter/">Intent Filter</a></nav>`;
 V.pulse=()=>{const x=metrics();const red=ENG.filter(e=>engState(e,x)===false).length;
  return header('Pulse','home')+`<main><h2>THIS WEEK · COMPANY</h2>${ENG.map(e=>`<a class="li" href="#pulse-${e.k}"><div class="m"><div class="t">${e.name}</div><div class="s">${esc(e.sum(x))}</div></div>${mark(engState(e,x))}<span class="chev">›</span></a>`).join('')}
  <p class="note">${red?`${red} engine${red>1?'s':''} red.`:'All engines with data are on track.'} Red 2 weeks in a row creates an Issue in Blockers automatically. Tap an engine for detail and goals.</p></main>`};
