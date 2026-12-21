@@ -101,6 +101,7 @@ footer p{margin:0 0 4px;max-width:90ch}
 #toast{width:max-content;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1c1f1e;color:#fff;border-radius:10px;padding:8px 16px;display:flex;gap:8px;align-items:center;min-height:48px;max-width:calc(100vw - 32px);z-index:9;border:1px solid #ffffff44}
 @media(max-width:480px){.sold{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media print{header,footer,.acts,.paper button,.noprint,#toast{display:none!important}.full{background:none;padding:0;min-height:0}.paper{box-shadow:none;padding:0}.paper section{break-inside:avoid}}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:4px 16px;margin-bottom:16px}.names label{margin-top:0}
 </style>
 </head>
 <body>
@@ -163,7 +164,7 @@ const push=f=>{if(!cloud)return;clearTimeout(timers[f.id]);timers[f.id]=setTimeo
  if(cloud.busy[f.id])return push(f);cloud.busy[f.id]=1;
  try{await cloud.db.doc(cloud.path+'/'+f.id).set(JSON.parse(JSON.stringify(f)))}catch(e){$('#where').textContent='Saved in this browser. Your Claude account copy didn’t update; it will retry on your next change.'}
  cloud.busy[f.id]=0},900)};
-const fresh=(name,kind)=>({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,name,by:'',goal:'',why:[],whyText:'',who:{},ideal:'',feel:'',worst:'',best:'',crit:[{t:''},{t:''},{t:''}],sold:0,change:'',call:'',next:'',nextBy:'',owner:'',up:Date.now()});
+const fresh=(name,kind)=>({id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,name,by:'',goal:'',why:[],whyText:'',who:{},ideal:'',feel:'',worst:'',best:'',crit:[{t:''},{t:''},{t:''}],sold:0,change:'',call:'',next:'',nextBy:'',owner:'',from:S.me||'',to:null,up:Date.now()});
 
 /* ---------- plain-language checks ---------- */
 const VAGUE=/\b(better|improved?|improving|more|less|good|great|nicer?|successful(?:ly)?|success|soon|faster|easier|optimi[sz]ed?|grow(?:th)?|efficient(?:ly)?|quality|effective(?:ly)?|happy|happier|a lot|several|some)\b/i;
@@ -186,13 +187,18 @@ const gaps=f=>{const g=[],c=f.crit.filter(x=>has(x.t)),soft=c.filter(x=>!check(x
 const CALL={go:'Go',wait:'Not yet',no:'Let it go'};
 
 /* ---------- brief ---------- */
+/* a filter's id starts with the time it was created, so older filters get a date too */
+const made=f=>{const d=new Date(parseInt(f.id.slice(1,9),36)),y=d.getFullYear();return y>2024&&y<2100?day(iso(d)):''};
+const heir=f=>f.to??(f.kind==='hand'&&!/^\s*(me|myself|i)\s*$/i.test(f.owner)?f.owner:'');
+const byline=f=>{const a=(f.from||'').trim(),b=heir(f).trim(),d=made(f);
+ return[a&&b?`From ${a} to ${b}`:a?'From '+a:b?'For '+b:'',d?'Written '+d:''].filter(Boolean).join(' · ')};
 const whoList=f=>Object.entries(f.who).map(([k,v])=>has(v)?k+': '+v:k);
 const brief=(f,{edit,now}={})=>{
  const blank='<div class="blank"></div><div class="blank" style="width:56%"></div>';
  const sec=(t,k,body,n=[k])=>`<section${now&&n.includes(now)?' class="now"':''}><h4>${t}${edit?`<button class="plain" type="button" data-edit="${k}" aria-label="Edit ${t}">Edit</button>`:''}</h4>${body||(edit?'<p style="color:var(--mute)">Not answered</p>':blank)}</section>`;
  const p=t=>has(t)?`<p>${esc(t.trim())}</p>`:'';
  const c=f.crit.map((x,i)=>[x,i]).filter(([x])=>has(x.t)),met=c.filter(([x])=>x.ok).length;
- return`<h3>${esc(f.name||'Your project')}</h3><p class="sub">${KINDS[f.kind].t}${f.by?' · finished by '+day(f.by):''}</p>
+ return`<h3>${esc(f.name||'Your project')}</h3><p class="sub">${KINDS[f.kind].t}${f.by?' · finished by '+day(f.by):''}</p><p class="sub"${edit?' id="byline"':''}>${esc(byline(f))}</p>
  ${f.call&&(edit||f.sold)?`<p><span class="call c-${f.call}">${CALL[f.call]}</span> ${f.sold?'Sold '+f.sold+' out of 10':''}${edit?' <button class="plain" type="button" data-edit="sold">Change decision</button>':''}</p>`:''}
  ${sec('Purpose','goal',p(f.goal)+p(f.why.join('. ')+(f.why.length?'.':''))+p(f.whyText),['goal','why'])}
  ${sec('Why it matters','who',whoList(f).map(p).join(''))}
@@ -201,7 +207,7 @@ const brief=(f,{edit,now}={})=>{
  ${sec('How I’ll know it worked'+(edit&&c.length?` (${met} of ${c.length} met)`:''),'crit',!c.length?'':edit?c.map(([x,i])=>`<label class="tick"><input type="checkbox" id="met${i}" data-met="${i}"${x.ok?' checked':''}><span>${esc(x.t)}</span></label>`).join(''):'<ol>'+c.map(([x])=>`<li>${esc(x.t)}</li>`).join('')+'</ol>')}
  ${has(f.change)&&f.call!=='go'?sec('What would have to change','sold',p(f.change)):''}
  ${f.call&&f.call!=='go'?'':sec('First step','next',p(f.next)+(has(f.owner)||f.nextBy?p([has(f.owner)?'Who: '+f.owner:'',f.nextBy?'By '+day(f.nextBy):''].filter(Boolean).join(' · ')):''))}`};
-const plain=f=>{const o=[f.name.toUpperCase(),KINDS[f.kind].t+(f.by?', finished by '+day(f.by):'')],a=(t,...b)=>{b=b.filter(has);if(b.length)o.push('',t,...b)};
+const plain=f=>{const o=[f.name.toUpperCase(),KINDS[f.kind].t+(f.by?', finished by '+day(f.by):''),byline(f)].filter(Boolean),a=(t,...b)=>{b=b.filter(has);if(b.length)o.push('',t,...b)};
  if(f.call)o.push('Decision: '+CALL[f.call]+(f.sold?' (sold '+f.sold+' out of 10)':''));
  a('PURPOSE',f.goal,f.why.join('; '),f.whyText);a('WHY IT MATTERS',...whoList(f).map(x=>'- '+x));
  a('IDEAL OUTCOME',f.ideal,has(f.feel)?'I feel: '+f.feel:'');a('IF IT GOES WELL',f.best);a('IF I NEVER DO IT',f.worst);
@@ -210,7 +216,7 @@ const plain=f=>{const o=[f.name.toUpperCase(),KINDS[f.kind].t+(f.by?', finished 
  if(!f.call||f.call==='go')a('FIRST STEP',f.next,has(f.owner)?'Who: '+f.owner:'',f.nextBy?'By '+day(f.nextBy):'');
  return o.join('\n')};
 
-const demo=()=>{const e=EX.biz;return{...fresh(e.name,'biz'),by:plus(90),goal:e.goal,why:['Get time back'],whyText:e.why,who:{Me:e.who},ideal:e.ideal,feel:'Calm and in control',worst:e.worst,best:e.best,crit:[{t:e.crit},{t:'I spend under 30 minutes a month on the books'},{t:'Taxes are filed before the deadline with no penalty'}],sold:9,call:'go',next:e.step,owner:'Me',nextBy:plus(3)}};
+const demo=()=>{const e=EX.biz;return{...fresh(e.name,'biz'),by:plus(90),goal:e.goal,why:['Get time back'],whyText:e.why,who:{Me:e.who},ideal:e.ideal,feel:'Calm and in control',worst:e.worst,best:e.best,crit:[{t:e.crit},{t:'I spend under 30 minutes a month on the books'},{t:'Taxes are filed before the deadline with no penalty'}],sold:9,call:'go',next:e.step,owner:'Me',nextBy:plus(3),from:'Alex',to:'Jordan'}};
 
 /* ---------- views ---------- */
 const kindBtns=k=>`<div class="kinds" role="group" aria-label="Type">${Object.entries(KINDS).map(([id,x])=>`<button type="button" class="chip" data-kind="${id}" aria-pressed="${k===id}">${x.t}<span>${x.s}</span></button>`).join('')}</div>`;
@@ -258,6 +264,7 @@ const soldBody=f=>{const g=gaps(f),n=f.sold;let r='';
  return`<div class="sold" role="group" aria-label="How sold are you, 1 to 10">${[...Array(10)].map((_,i)=>`<button type="button" class="chip" data-sold="${i+1}" aria-pressed="${n===i+1}">${i+1}</button>`).join('')}</div><div class="ends"><span>1: I don’t want to</span><span>10: I can’t wait</span></div>${r}`};
 function done(){const f=F();if(!f)return go('home');const g=gaps(f);
  app.innerHTML=`<div class="full"><div><div class="acts"><button type="button" id="copy">Copy brief</button>${window.claude?.use?`<button type="button" id="save"${dl?'':' hidden'}>Download to print</button>`:'<button type="button" id="print">Print or save as PDF</button>'}<button type="button" data-dup="${f.id}">Reuse for something new</button></div>
+ <div class="paper noprint names"><div>${field('from','Your name (optional)',f.from)}</div><div>${field('to','Handing it to someone? (optional)',heir(f),'Their name')}</div></div>
  <div class="paper"><h2 class="sr" tabindex="-1" style="position:absolute;opacity:0;pointer-events:none">Your brief</h2>${brief(f,{edit:1})}${!f.call?'<section><p>You haven’t decided yet.</p><button type="button" class="go" data-edit="sold">Decide now</button></section>':g.length&&f.call!=='no'?`<section class="noprint"><h4>To make this stronger</h4><div class="chips" style="margin-top:8px">${g.map(([k,t])=>`<button type="button" class="chip" data-edit="${k}">${t}</button>`).join('')}</div></section>`:''}</div></div></div>`}
 
 function draw(focus=1){({home,wiz,done}[S.view]||home)();$('#home').hidden=S.view==='home';$('#peek').hidden=S.view!=='wiz';$('#peek').textContent='See brief';$('#peek').setAttribute('aria-expanded',false);
@@ -278,7 +285,7 @@ addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='start')begin(
 addEventListener('input',e=>{const t=e.target,f=F();
  if(t.id==='dname'){S.draft.name=t.value;$('#dn').textContent='';keep();return}
  if(S.view==='home'||!f)return;
- if(t.dataset.f){f[t.dataset.f]=t.value;const n=$('#n-'+t.id);if(n)n.textContent='';if(t.id==='by')app.querySelectorAll('[data-by]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.by===t.value))}
+ if(t.dataset.f){f[t.dataset.f]=t.value;if(t.id==='from')S.me=t.value;const bl=$('#byline');if(bl)bl.textContent=byline(f);const n=$('#n-'+t.id);if(n)n.textContent='';if(t.id==='by')app.querySelectorAll('[data-by]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.by===t.value))}
  else if(t.dataset.c!=null){f.crit[t.dataset.c].t=t.value;const n=$('#cn'+t.dataset.c),c=check(t.value);if(c?.ok){n.className='nudge good';n.textContent=c.m}else n.textContent=''}
  else if(t.dataset.w!=null)f.who[t.dataset.w]=t.value;
  else if(t.dataset.met!=null){f.crit[t.dataset.met].ok=t.checked;touch(f);const id=t.id;done();$('#'+id).focus();return}
@@ -299,7 +306,7 @@ addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;con
  if(b.id==='peek'){const o=$('#side').classList.toggle('open');b.textContent=o?'Hide brief':'See brief';b.setAttribute('aria-expanded',o);if(o)$('#side').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});else scrollTo(0,0);return}
  if(d.kind){if(S.view==='home'){S.draft.kind=d.kind;$('#dname').placeholder=EX[d.kind].name;keep()}else{f.kind=d.kind;touch(f);pre()}app.querySelectorAll('[data-kind]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
  if(d.open){S.cur=d.open;const x=F();return x.call?go('done'):go('wiz',Math.max(1,order(x).findIndex(s=>!filled(x,s.k))))}
- if(d.dup){const o=S.list.find(x=>x.id===d.dup),n={...JSON.parse(JSON.stringify(o)),id:fresh('','biz').id,name:o.name+' (copy)',sold:0,call:'',change:'',by:'',nextBy:''};n.crit.forEach(c=>delete c.ok);S.list.push(n);S.cur=n.id;touch(n);return go('wiz',0)}
+ if(d.dup){const o=S.list.find(x=>x.id===d.dup),n={...JSON.parse(JSON.stringify(o)),id:fresh('','biz').id,name:o.name+' (copy)',sold:0,call:'',change:'',by:'',nextBy:'',to:null};n.crit.forEach(c=>delete c.ok);S.list.push(n);S.cur=n.id;touch(n);return go('wiz',0)}
  if(d.del){const x=S.list.find(x=>x.id===d.del);x.gone=true;touch(x);draw(0);return toast('Deleted “'+x.name+'”',()=>{delete x.gone;touch(x);draw(0)})}
  if(b.id==='backup')return copy(JSON.stringify(live()),'Backup copied. Paste it somewhere safe.');
  if(b.id==='restore'){$('#rbox').hidden=false;$('#rtext').focus();return}
@@ -325,7 +332,8 @@ addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;con
 const filled=(f,k)=>k==='why'?f.why.length||has(f.whyText):k==='who'?Object.keys(f.who).length:k==='crit'?f.crit.some(x=>has(x.t)):k==='sold'?f.sold>0:has(f[k]);
 /* anything loaded from a backup or an account is reshaped to known fields first */
 const clean=x=>{if(!x||typeof x!=='object'||!/^f[a-z0-9]{6,20}$/.test(x.id))return null;const f=fresh('','biz');
- for(const k of['name','goal','whyText','ideal','feel','worst','best','change','next','owner'])f[k]=String(x[k]??'').slice(0,5000);
+ for(const k of['name','goal','whyText','ideal','feel','worst','best','change','next','owner','from'])f[k]=String(x[k]??'').slice(0,5000);
+ f.to=x.to==null?null:String(x.to).slice(0,5000);
  for(const k of['by','nextBy'])f[k]=/^\d{4}-\d\d-\d\d$/.test(x[k])?x[k]:'';
  f.id=x.id;f.kind=KINDS[x.kind]?x.kind:'biz';f.call=CALL[x.call]?x.call:'';f.sold=Math.min(10,Math.max(0,x.sold|0));f.up=+x.up||Date.now();
  f.why=(Array.isArray(x.why)?x.why:[]).filter(w=>WHY.includes(w));f.who=Object.fromEntries(Object.entries(x.who||{}).slice(0,20).map(([k,v])=>[k,String(v)]));
